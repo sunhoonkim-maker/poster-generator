@@ -641,6 +641,42 @@
       font-family: 'Noto Sans KR', sans-serif;
     }
 
+    /* ── 폰트 셀렉트 스타일 ── */
+    .font-select-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    select.form-input {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a9099'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 28px;
+      cursor: pointer;
+    }
+
+    /* ── 폰트 CSS 변수 오버라이드 ── */
+    .poster .p-headline-text,
+    .poster .p-company, .poster .p-company-name,
+    .poster .p-date-text, .poster .p-year-box,
+    .poster .p-event-name, .poster .p-company-sm,
+    .poster .p-bg-text span, .poster .en,
+    .poster .p-date, .poster .p-eyebrow {
+      font-family: var(--pf-headline, 'Bebas Neue'), sans-serif !important;
+    }
+
+    .poster .p-badge, .poster .p-event-tag {
+      font-family: var(--pf-badge, 'Black Han Sans'), sans-serif !important;
+    }
+
+    .poster .ko, .poster .p-loc-text, .poster .p-event-meta,
+    .poster .p-desc, .poster .p-location {
+      font-family: var(--pf-body, 'Noto Sans KR'), sans-serif !important;
+    }
+
     /* ═══════════════════════════════════════
        PRINT
     ═══════════════════════════════════════ */
@@ -726,6 +762,38 @@
 
       <div class="divider"></div>
 
+      <!-- 폰트 선택 -->
+      <div class="form-section">
+        <div class="form-section-title">폰트</div>
+        <div class="font-select-row">
+          <div class="form-group">
+            <label class="form-label">헤드라인 폰트</label>
+            <select class="form-input" id="f-font-headline" onchange="changeFont('headline', this.value)">
+              <option value="Bebas Neue">Bebas Neue (기본)</option>
+              <option value="Anton">Anton</option>
+              <option value="Oswald">Oswald</option>
+              <option value="Black Ops One">Black Ops One</option>
+              <option value="Teko">Teko</option>
+              <option value="Righteous">Righteous</option>
+              <option value="Russo One">Russo One</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">한글 / 본문 폰트</label>
+            <select class="form-input" id="f-font-body" onchange="changeFont('body', this.value)">
+              <option value="Black Han Sans">Black Han Sans (기본)</option>
+              <option value="Noto Sans KR">Noto Sans KR</option>
+              <option value="Gothic A1">Gothic A1</option>
+              <option value="Nanum Gothic">Nanum Gothic</option>
+              <option value="Do Hyeon">Do Hyeon</option>
+              <option value="Jua">Jua</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
       <!-- 기업 정보 -->
       <div class="form-section">
         <div class="form-section-title">기업 정보</div>
@@ -792,6 +860,8 @@ ANSWER.</textarea>
       template: 'a',
       primary:   '#E54E2B',
       secondary: '#3B4951',
+      headlineFont: 'Bebas Neue',
+      bodyFont:     'Black Han Sans',
       company:   'SeAH Holdings',
       badge:     'PBL [2026]',
       headline:  'FIND THE\nPROBLEM.\nBUILD THE\nANSWER.',
@@ -800,6 +870,42 @@ ANSWER.</textarea>
       location:  'www.seah.co.kr',
       desc:      '실무 현장의 과제를 직접 발굴하고\n팀 협업으로 해결하는 실전형 학습',
     };
+
+    /* ══════════════════════════════════════
+       FONT LOADING
+    ══════════════════════════════════════ */
+    const FONT_URLS = {
+      'Bebas Neue':   'Bebas+Neue',
+      'Anton':        'Anton',
+      'Oswald':       'Oswald:wght@400;700',
+      'Black Ops One':'Black+Ops+One',
+      'Teko':         'Teko:wght@400;700',
+      'Righteous':    'Righteous',
+      'Russo One':    'Russo+One',
+      'Black Han Sans':'Black+Han+Sans',
+      'Noto Sans KR': 'Noto+Sans+KR:wght@400;700;900',
+      'Gothic A1':    'Gothic+A1:wght@400;700;900',
+      'Nanum Gothic': 'Nanum+Gothic:wght@400;700',
+      'Do Hyeon':     'Do+Hyeon',
+      'Jua':          'Jua',
+    };
+    const loadedFonts = new Set(['Bebas Neue', 'Black Han Sans', 'Noto Sans KR']);
+
+    function loadFont(name) {
+      if (loadedFonts.has(name) || !FONT_URLS[name]) return;
+      const link = document.createElement('link');
+      link.rel  = 'stylesheet';
+      link.href = `https://fonts.googleapis.com/css2?family=${FONT_URLS[name]}&display=swap`;
+      document.head.appendChild(link);
+      loadedFonts.add(name);
+    }
+
+    function changeFont(type, value) {
+      loadFont(value);
+      if (type === 'headline') state.headlineFont = value;
+      else state.bodyFont = value;
+      render();
+    }
 
     /* ══════════════════════════════════════
        TEMPLATE HTML GENERATORS
@@ -895,6 +1001,9 @@ ANSWER.</textarea>
       // CSS 변수
       poster.style.setProperty('--p-primary', state.primary);
       poster.style.setProperty('--p-secondary', state.secondary);
+      poster.style.setProperty('--pf-headline', `'${state.headlineFont}'`);
+      poster.style.setProperty('--pf-badge',    `'${state.bodyFont}'`);
+      poster.style.setProperty('--pf-body',     `'${state.bodyFont}'`);
 
       // 템플릿 클래스
       poster.className = `poster tpl-${state.template}`;
